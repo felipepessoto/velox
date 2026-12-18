@@ -1338,8 +1338,14 @@ struct DateFormatFunction {
       uint32_t maxResultSize,
       out_type<Varchar>& result) const {
     result.reserve(maxResultSize);
-    const auto resultSize =
-        formatter_->format(timestamp, timeZone, maxResultSize, result.data());
+    const auto resultSize = formatter_->format(
+        timestamp,
+        timeZone,
+        maxResultSize,
+        result.data(),
+        /*allowOverflow=*/false,
+        /*zeroOffsetText=*/std::nullopt,
+        /*leadingPositiveSign=*/!legacyFormatter_);
     result.resize(resultSize);
   }
 

@@ -207,14 +207,17 @@ class DateTimeFormatter {
   /// allowed in converting to milliseconds. If zeroOffsetText is set, that
   /// string will be used to represent the zero offset timezone, other time
   /// zones will still be represented based on the pattern this was initialized
-  /// with.
+  /// with. If leadingPositiveSign is true, prefix positive calendar years
+  /// with '+' when they exceed the width of a year field of at least four
+  /// digits.
   int32_t format(
       const Timestamp& timestamp,
       const tz::TimeZone* timezone,
       const uint32_t maxResultSize,
       char* result,
       bool allowOverflow = false,
-      const std::optional<std::string>& zeroOffsetText = std::nullopt) const;
+      const std::optional<std::string>& zeroOffsetText = std::nullopt,
+      bool leadingPositiveSign = false) const;
 
  private:
   std::unique_ptr<char[]> literalBuf_;
