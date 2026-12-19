@@ -1267,8 +1267,7 @@ int32_t DateTimeFormatter::format(
     const uint32_t maxResultSize,
     char* result,
     bool allowOverflow,
-    const std::optional<std::string>& zeroOffsetText,
-    bool leadingPositiveSign) const {
+    const std::optional<std::string>& zeroOffsetText) const {
   int64_t offset = 0;
   Timestamp t = timestamp;
   if (timezone != nullptr) {
@@ -1363,8 +1362,8 @@ int32_t DateTimeFormatter::format(
             year = isoWeek.year().ok() ? static_cast<int64_t>(isoWeek.year())
                                        : year;
           } else if (
-              leadingPositiveSign && year >= 10'000 && minDigits >= 4 &&
-              countDigits(year) > minDigits) {
+              year >= 10'000 && type_ == DateTimeFormatterType::SPARK &&
+              minDigits >= 4 && countDigits(year) > minDigits) {
             *result++ = '+';
           }
           if (minDigits == 2) {
@@ -1823,8 +1822,11 @@ Expected<std::shared_ptr<DateTimeFormatter>> buildMysqlDateTimeFormatter(
   return builder.setType(DateTimeFormatterType::MYSQL).build();
 }
 
-Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
-    const std::string_view& format) {
+namespace {
+
+Expected<std::shared_ptr<DateTimeFormatter>> buildJodaPatternFormatter(
+    std::string_view format,
+    DateTimeFormatterType type) {
   if (format.empty()) {
     if (threadSkipErrorDetails()) {
       return folly::makeUnexpected(Status::UserError());
@@ -1954,7 +1956,22 @@ Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
       }
     }
   }
-  return builder.setType(DateTimeFormatterType::JODA).build();
+  return builder.setType(type).build();
+}
+
+} // namespace
+
+Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
+    const std::string_view& format) {
+  return buildJodaPatternFormatter(format, DateTimeFormatterType::JODA);
+}
+
+Expected<std::shared_ptr<DateTimeFormatter>> buildSparkDateTimeFormatter(
+    std::string_view format,
+    bool legacy) {
+  return legacy
+      ? buildSimpleDateTimeFormatter(format, /*lenient=*/false)
+      : buildJodaPatternFormatter(format, DateTimeFormatterType::SPARK);
 }
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildSimpleDateTimeFormatter(

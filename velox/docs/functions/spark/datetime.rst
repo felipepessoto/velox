@@ -163,7 +163,8 @@ These functions support TIMESTAMP and DATE input types.
 
     Adjusts ``unixTime`` (elapsed seconds since UNIX epoch) to configured session timezone, then
     converts it to a formatted time string according to ``format``. Only supports BIGINT type for
-    ``unixTime``.
+    ``unixTime``. Uses the same rules as :spark:func:`date_format` for the
+    leading ``+`` on extended years.
     `Valid patterns for date format
     <https://spark.apache.org/docs/latest/sql-ref-datetime-pattern.html>`_. This function will convert input to
     milliseconds, and integer overflow is allowed in the conversion, which aligns with Spark. See the below third

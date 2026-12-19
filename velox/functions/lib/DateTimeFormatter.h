@@ -27,15 +27,13 @@ namespace facebook::velox::functions {
 enum class DateTimeFormatterType {
   JODA,
   MYSQL,
-  // Corresponding to java.text.SimpleDateFormat in lenient mode. It is used by
-  // the 'date_format', 'from_unixtime', 'unix_timestamp' and
-  // 'to_unix_timestamp' Spark functions.
-  // TODO: this is currently no different from STRICT_SIMPLE.
+  // Matches java.text.SimpleDateFormat with lenient parsing enabled.
   LENIENT_SIMPLE,
-  // Corresponding to java.text.SimpleDateFormat in strict(lenient=false) mode.
-  // It is used by Spark 'cast date to string'.
+  // Matches java.text.SimpleDateFormat in strict mode for legacy Spark.
   STRICT_SIMPLE,
-  UNKNOWN
+  // Uses Joda patterns with Spark's sign convention for extended years.
+  SPARK,
+  UNKNOWN,
 };
 
 enum class DateTimeFormatSpecifier : uint8_t {
@@ -207,17 +205,14 @@ class DateTimeFormatter {
   /// allowed in converting to milliseconds. If zeroOffsetText is set, that
   /// string will be used to represent the zero offset timezone, other time
   /// zones will still be represented based on the pattern this was initialized
-  /// with. If leadingPositiveSign is true, prefix positive calendar years
-  /// with '+' when they exceed the width of a year field of at least four
-  /// digits.
+  /// with.
   int32_t format(
       const Timestamp& timestamp,
       const tz::TimeZone* timezone,
       const uint32_t maxResultSize,
       char* result,
       bool allowOverflow = false,
-      const std::optional<std::string>& zeroOffsetText = std::nullopt,
-      bool leadingPositiveSign = false) const;
+      const std::optional<std::string>& zeroOffsetText = std::nullopt) const;
 
  private:
   std::unique_ptr<char[]> literalBuf_;
@@ -231,6 +226,12 @@ Expected<std::shared_ptr<DateTimeFormatter>> buildMysqlDateTimeFormatter(
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
     const std::string_view& format);
+
+/// Builds a Spark formatter. Legacy mode uses SimpleDateFormat. Otherwise,
+/// positive years get a '+' when they exceed a field at least four digits wide.
+Expected<std::shared_ptr<DateTimeFormatter>> buildSparkDateTimeFormatter(
+    std::string_view format,
+    bool legacy);
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildSimpleDateTimeFormatter(
     const std::string_view& format,
