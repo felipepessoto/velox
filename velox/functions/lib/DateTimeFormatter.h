@@ -29,7 +29,7 @@ enum class DateTimeFormatterType {
   MYSQL,
   // Matches java.text.SimpleDateFormat with lenient parsing enabled.
   LENIENT_SIMPLE,
-  // Matches java.text.SimpleDateFormat in strict mode for legacy Spark.
+  // Matches java.text.SimpleDateFormat with lenient parsing disabled.
   STRICT_SIMPLE,
   // Uses Joda patterns with Spark's sign convention for extended years.
   SPARK,
@@ -227,11 +227,10 @@ Expected<std::shared_ptr<DateTimeFormatter>> buildMysqlDateTimeFormatter(
 Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
     const std::string_view& format);
 
-/// Builds a Spark formatter. Legacy mode uses SimpleDateFormat. Otherwise,
-/// positive years get a '+' when they exceed a field at least four digits wide.
+/// Builds a Spark formatter that prefixes positive years with '+' when they
+/// exceed the width of a year field at least four digits wide.
 Expected<std::shared_ptr<DateTimeFormatter>> buildSparkDateTimeFormatter(
-    std::string_view format,
-    bool legacy);
+    std::string_view format);
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildSimpleDateTimeFormatter(
     const std::string_view& format,

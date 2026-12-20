@@ -1967,11 +1967,8 @@ Expected<std::shared_ptr<DateTimeFormatter>> buildJodaDateTimeFormatter(
 }
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildSparkDateTimeFormatter(
-    std::string_view format,
-    bool legacy) {
-  return legacy
-      ? buildSimpleDateTimeFormatter(format, /*lenient=*/false)
-      : buildJodaPatternFormatter(format, DateTimeFormatterType::SPARK);
+    std::string_view format) {
+  return buildJodaPatternFormatter(format, DateTimeFormatterType::SPARK);
 }
 
 Expected<std::shared_ptr<DateTimeFormatter>> buildSimpleDateTimeFormatter(

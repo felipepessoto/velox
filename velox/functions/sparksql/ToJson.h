@@ -70,12 +70,11 @@ void appendDateTime(
   constexpr std::string_view kPattern = std::is_same_v<T, Date> ? "yyyy-MM-dd"
       : kTimestampUtc ? "yyyy-MM-dd'T'HH:mm:ss.SSS"
                       : "yyyy-MM-dd'T'HH:mm:ss.SSSZZ";
-  static const auto kFormatter =
-      buildSparkDateTimeFormatter(kPattern, /*legacy=*/false).value();
+  static const auto kFormatter = buildSparkDateTimeFormatter(kPattern).value();
   const auto* formatter = kFormatter.get();
   if (!kTimestampUtc && options.legacyDateFormatter) {
     static const auto kLegacyFormatter =
-        buildSparkDateTimeFormatter(kPattern, /*legacy=*/true).value();
+        buildSimpleDateTimeFormatter(kPattern, /*lenient=*/false).value();
     formatter = kLegacyFormatter.get();
   }
 

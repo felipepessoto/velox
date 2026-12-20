@@ -30,6 +30,15 @@ namespace facebook::velox::functions::sparksql {
 
 namespace detail {
 
+// Let callers handle invalid user patterns differently from built-in patterns.
+inline Expected<std::shared_ptr<DateTimeFormatter>> getDateTimeFormatter(
+    std::string_view format,
+    bool legacyFormatter) {
+  return legacyFormatter
+      ? buildSimpleDateTimeFormatter(format, /*lenient=*/false)
+      : buildSparkDateTimeFormatter(format);
+}
+
 // Creates datetime formatter based on the provided format string. When legacy
 // formatter is used, returns nullptr for invalid format; otherwise, throws a
 // user error.
@@ -41,7 +50,7 @@ namespace detail {
 inline std::shared_ptr<DateTimeFormatter> initializeFormatter(
     const std::string_view format,
     bool legacyFormatter) {
-  auto formatter = buildSparkDateTimeFormatter(format, legacyFormatter);
+  auto formatter = getDateTimeFormatter(format, legacyFormatter);
   if (formatter.hasError()) {
     if (legacyFormatter) {
       return nullptr;
@@ -138,7 +147,7 @@ struct UnixTimestampParseFunction {
       const std::vector<TypePtr>& /*inputTypes*/,
       const core::QueryConfig& config,
       const arg_type<Varchar>* /*input*/) {
-    auto formatter = buildSparkDateTimeFormatter(
+    auto formatter = detail::getDateTimeFormatter(
         kDefaultFormat_, SparkQueryConfig{config}.legacyDateFormatter());
     VELOX_CHECK(!formatter.hasError(), "Default format should always be valid");
     format_ = formatter.value();
