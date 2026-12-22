@@ -34,7 +34,8 @@ struct JsonOptions {
   // Whether to ignore null fields during json generating.
   const bool ignoreNullFields{true};
 
-  // Applies to DATE and TIMESTAMP, but not Spark's TIMESTAMP_NTZ.
+  // Applies to DATE and TIMESTAMP, but not Velox's TIMESTAMP_UTC
+  // (Spark's TIMESTAMP_NTZ).
   const bool legacyDateFormatter{false};
 };
 
